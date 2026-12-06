@@ -39,6 +39,7 @@ llega a considerar pagar.
 | Metas de ahorro | Sin límite |
 | Movimientos recurrentes | Sueldo, alquiler, suscripciones |
 | Agenda | Tareas, turnos y productos |
+| Gastos compartidos | Viajes, asados, la casa: quién pagó, saldos y quién le paga a quién (`ROADMAP.md` §11) |
 | Reportes del mes | Balance, dona por categoría, barras, evolución 12 meses |
 | Presupuestos | Por categoría |
 | Calculadora, temas, multi-moneda | |

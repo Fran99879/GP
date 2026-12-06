@@ -22,6 +22,12 @@ import kotlinx.coroutines.launch
 import com.tallerapp.core.di.rememberAppContainer
 import com.tallerapp.features.agenda.AgendaScreen
 import com.tallerapp.features.agenda.AgendaViewModel
+import com.tallerapp.features.compartidos.GastoCompartidoScreen
+import com.tallerapp.features.compartidos.GastoCompartidoViewModel
+import com.tallerapp.features.compartidos.GrupoCompartidoScreen
+import com.tallerapp.features.compartidos.GrupoCompartidoViewModel
+import com.tallerapp.features.compartidos.GruposCompartidosScreen
+import com.tallerapp.features.compartidos.GruposCompartidosViewModel
 import com.tallerapp.features.ajustes.AjustesScreen
 import com.tallerapp.features.calculadora.CalculadoraScreen
 import com.tallerapp.features.categorias.CategoriasScreen
@@ -127,7 +133,80 @@ fun TallerApp() {
                 onVerPlanes = { navController.navigate(Destination.PLANES) },
                 onVerProductos = { navController.navigate(Destination.PRODUCTOS) },
                 onVerFacturas = { navController.navigate(Destination.FACTURAS) },
+                onVerCompartidos = { navController.navigate(Destination.COMPARTIDOS) },
             )
+        }
+
+        // Gastos compartidos (ROADMAP §11): gratis y globales, sin negocio.
+        composable(Destination.COMPARTIDOS) {
+            val container = rememberAppContainer()
+            val vm: GruposCompartidosViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer { GruposCompartidosViewModel(container.observarGruposCompartidos, container.crearGrupoCompartido) }
+                },
+            )
+            GruposCompartidosScreen(
+                viewModel = vm,
+                onOpenMenu = abrirMenu,
+                onAbrirGrupo = { id -> navController.navigate(Destination.compartidoGrupo(id)) },
+            )
+        }
+
+        composable(
+            route = Destination.COMPARTIDO_GRUPO,
+            arguments = listOf(navArgument(Destination.ARG_GRUPO_ID) { type = NavType.LongType }),
+        ) { entry ->
+            val grupoId = entry.arguments?.getLong(Destination.ARG_GRUPO_ID) ?: 0L
+            val container = rememberAppContainer()
+            val vm: GrupoCompartidoViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer {
+                        GrupoCompartidoViewModel(
+                            grupoId,
+                            container.observarGrupoCompartido,
+                            container.renombrarGrupoCompartido,
+                            container.eliminarGrupoCompartido,
+                            container.guardarParticipante,
+                            container.eliminarParticipante,
+                            container.guardarPagoCompartido,
+                            container.eliminarPagoCompartido,
+                        )
+                    }
+                },
+            )
+            GrupoCompartidoScreen(
+                viewModel = vm,
+                onBack = { navController.popBackStack() },
+                onNuevoGasto = { navController.navigate(Destination.compartidoGasto(grupoId)) },
+                onEditarGasto = { id -> navController.navigate(Destination.compartidoGasto(grupoId, id)) },
+            )
+        }
+
+        composable(
+            route = Destination.COMPARTIDO_GASTO,
+            arguments = listOf(
+                navArgument(Destination.ARG_GRUPO_ID) { type = NavType.LongType },
+                navArgument(Destination.ARG_GASTO_ID) { type = NavType.LongType; defaultValue = -1L },
+            ),
+        ) { entry ->
+            val grupoId = entry.arguments?.getLong(Destination.ARG_GRUPO_ID) ?: 0L
+            val gastoId = entry.arguments?.getLong(Destination.ARG_GASTO_ID)?.takeIf { it > 0 }
+            val container = rememberAppContainer()
+            val vm: GastoCompartidoViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer {
+                        GastoCompartidoViewModel(
+                            grupoId,
+                            gastoId,
+                            container.observarGrupoCompartido,
+                            container.obtenerGastoCompartido,
+                            container.guardarGastoCompartido,
+                            container.eliminarGastoCompartido,
+                        )
+                    }
+                },
+            )
+            GastoCompartidoScreen(viewModel = vm, onBack = { navController.popBackStack() })
         }
 
         composable(Destination.PERFIL) {

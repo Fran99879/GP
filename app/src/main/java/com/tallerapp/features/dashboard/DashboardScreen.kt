@@ -69,6 +69,7 @@ fun DashboardScreen(
     onVerPlanes: () -> Unit = {},
     onVerProductos: () -> Unit = {},
     onVerFacturas: () -> Unit = {},
+    onVerCompartidos: () -> Unit = {},
 ) {
     val s by viewModel.state.collectAsStateWithLifecycle()
     val plan by EstadoPlan.plan.collectAsStateWithLifecycle()
@@ -208,6 +209,7 @@ fun DashboardScreen(
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                BotonGhost("🤝  Compartidos", onVerCompartidos, modifier = Modifier.weight(1f))
                 BotonGhost("⚙️  Configuración", onVerAjustes, modifier = Modifier.weight(1f))
             }
         }

@@ -17,6 +17,7 @@ val DESTINOS_RAIZ = listOf(
 /** Destinos secundarios: solo en el menú lateral. */
 val DESTINOS_SECUNDARIOS = listOf(
     DestinoNav("Agenda", Destination.AGENDA, IconosApp.Agenda),
+    DestinoNav("Gastos compartidos", Destination.COMPARTIDOS, IconosApp.Compartidos),
     DestinoNav("Negocios", Destination.NEGOCIOS, IconosApp.Negocios),
     DestinoNav("Calculadora", Destination.CALCULADORA, IconosApp.Calculadora),
     DestinoNav("Planes", Destination.PLANES, IconosApp.Planes),

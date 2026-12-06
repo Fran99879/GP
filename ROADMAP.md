@@ -48,7 +48,7 @@ barras de 12 meses escalan bien.
 La fila de accesos de Finanzas (Cuentas, Categorías, Recurrentes…) **no** es un defecto: tiene
 `horizontalScroll` y el corte contra el borde derecho es el indicador de que hay más.
 
-Las secciones 9, 10 y 11 (Drive, códigos promocionales, modo viaje) quedan **detrás** de
+Las secciones 9 y 10 (Drive, códigos promocionales) quedan **detrás** de
 esto. La Fase 2 arranca cuando los puntos 1 a 5 estén probados en emulador.
 
 ---
@@ -325,46 +325,86 @@ desde la Play Store. Media hora si se quiere.
 
 ---
 
-## 11. Idea — modo viaje (gastos compartidos)
+## 11. Gastos compartidos (antes "modo viaje") — decidido el 06/12/2026
 
-> Anotado el 30/09/2026. **Idea, sin decidir.** Un viaje entre amigos: cada gasto queda
-> anotado con quién lo pagó y, al volver, la app dice quién le tiene que pagar a quién.
+> Anotado el 30/09/2026 como idea. **Decidido el 06/12/2026**: se porta el núcleo de la app
+> **Dividir Gastos** (`C:/Proyectos/Dividir gastos`, MVP terminado y sin publicar), que ya
+> resolvía esto con tests. Esa app **no se publica**: la función vive acá.
 
-### Entra en la app
+### Decisiones
 
-Sí, pero como **módulo propio**, no mezclado con los movimientos. Es finanzas personales, que
-es justo la mitad gratuita de la app, y es la clase de función por la que alguien la instala
-y después se queda. El riesgo es de alcance: Splitwise es una app entera. Acá tiene que ser
-un viaje, sus gastos y la liquidación final; nada de cuentas permanentes entre personas, ni
-notificaciones, ni pagos.
+| Tema | Decisión |
+|---|---|
+| Plan | **Gratis.** Es finanzas personales, la mitad gratuita (`PLANES.md`). Sin gate Pro. |
+| Alcance | Núcleo + pagos: grupos, participantes, gastos en partes iguales o montos exactos, saldos, deudas simplificadas, registrar pagos y compartir el resumen en PDF. |
+| Negocio | **Globales**: un grupo no pertenece a ningún negocio y se ve igual con cualquier negocio activo. |
+| Moneda | La de la app (`Dinero.simbolo`). Sin moneda por grupo. |
+| Nombre en la app | "Gastos compartidos". Sirve para un viaje, un asado o la casa, no solo viajes. |
 
-### Alcance mínimo que vale la pena
+### Lo que entra
 
-- Un **viaje** con nombre, fechas y sus participantes (nombres escritos a mano, no contactos
-  del teléfono: eso pediría un permiso nuevo).
-- Cada **gasto**: concepto, monto, **quién pagó** y entre quiénes se divide (todos, o algunos).
-- **Liquidación**: cuánto puso cada uno, cuánto le tocaba, y las transferencias mínimas para
-  saldar. El algoritmo es simple —ordenar deudores y acreedores y cruzarlos— y evita el
-  "todos le pagan a todos", que es lo que hace que nadie termine de pagar.
-- Compartir el resumen por WhatsApp, reusando el generador de PDF que ya existe.
+- **Grupo**: nombre (hasta 50 caracteres) y al menos un participante. Renombrar y eliminar
+  (borra todo lo del grupo, con confirmación).
+- **Participantes**: nombres escritos a mano (hasta 40, sin repetir dentro del grupo, sin
+  distinguir mayúsculas). Se agregan y renombran en cualquier momento. Solo se eliminan si no
+  aparecen en ningún gasto ni pago. Sin contactos del teléfono (pediría un permiso).
+- **Gasto**: concepto (hasta 80), monto, fecha, quién pagó y reparto:
+  - **Partes iguales** entre todos o algunos. Los centavos que sobran van uno a uno a los
+    primeros participantes en el orden del grupo: $100 entre 3 = 33,34 + 33,33 + 33,33.
+  - **Montos exactos** por persona. La suma tiene que dar el total; la pantalla muestra cuánto
+    falta o sobra.
+- **Pago** entre dos participantes distintos: monto, fecha y nota opcional (hasta 200).
+- **Saldos**: por persona, cuánto puso, cuánto le tocaba y el saldo
+  (`puso − le tocaba + pagó − recibió`). Los saldos del grupo siempre suman 0.
+- **Para quedar a mano**: transferencias sugeridas. El mayor deudor le paga al mayor acreedor
+  hasta cerrar; como mucho n−1 transferencias, siempre las mismas para los mismos datos. Cada
+  una tiene "Registrar pago", que abre el pago ya completo.
+- **Compartir**: PDF de una página con el total, los saldos y las transferencias, con el
+  generador que ya existe.
 
 ### Lo que queda afuera a propósito
 
-Que cada participante cargue desde su propio teléfono. Eso pide servidor y cuentas, y hoy la
-app no tiene ni una cosa ni la otra ("no recopila datos" es un argumento de venta). Carga uno
-y comparte el resultado.
+Que cada participante cargue desde su teléfono (pide servidor y cuentas), moneda por grupo,
+historial de actividad, exportar CSV, pasar "mi parte" a Movimientos (anotado como idea para
+después) y la app de escritorio (no tiene esta función; su copia `.zip` ya rechaza las bases
+de Android porque su esquema es el 9).
 
-### Trabajo y decisión abierta
+### Esquema (base v16, `MIGRATION_15_16`)
 
-Tablas `viaje`, `viaje_participante` y `viaje_gasto` (más una de reparto para el gasto que no
-se divide entre todos), un vertical como el de productos y una pantalla con tres pestañas:
-gastos, resumen y liquidación. **Un par de sesiones**, no una tarde.
+Solo tablas nuevas; no toca datos existentes. La copia de seguridad copia el archivo de la
+base, así que las tablas entran solas.
 
-Sin decidir: **gratis o Pro**. No tiene nada que ver con usar la app en un negocio, así que
-la intuición dice gratis; pero es la función más vistosa que tendría y también podría ser el
-gancho de Pro. Decidirlo antes de empezar.
+```
+compartido_grupo         id, nombre, createdAt
+compartido_participante  id, grupoId, nombre, createdAt
+                         índice (grupoId) -> ix_compartido_participante_grupo
+compartido_gasto         id, grupoId, pagadorId, concepto, montoCentavos, fecha,
+                         reparto ("IGUAL" | "EXACTO"), createdAt
+                         índice (grupoId) -> ix_compartido_gasto_grupo
+compartido_parte         id, gastoId, participanteId, montoCentavos
+                         índice (gastoId) -> ix_compartido_parte_gasto
+compartido_pago          id, grupoId, deId, aId, montoCentavos, fecha, nota, createdAt
+                         índice (grupoId) -> ix_compartido_pago_grupo
+```
 
----
+El orden de los participantes es el de alta (`id`). Guardar un gasto reemplaza sus partes en
+una transacción; eliminar un grupo borra sus cinco tablas en otra.
+
+### Pantallas
+
+- **Gastos compartidos** (menú lateral y acceso en Inicio): lista de grupos con cantidad de
+  personas y total gastado; "+ Nuevo grupo" abre un diálogo con nombre y participantes.
+- **Grupo**: dos pestañas, *Movimientos* (gastos y pagos, del más nuevo al más viejo) y
+  *Saldos* (por persona y para quedar a mano). Botones para nuevo gasto y nuevo pago; menú con
+  Personas, Renombrar, Compartir PDF y Eliminar grupo.
+- **Gasto**: pantalla propia (nuevo y editar, con Eliminar).
+- **Pago**: diálogo (nuevo y editar, con Eliminar).
+
+### Tests
+
+Los cálculos (reparto, saldos, transferencias) y las validaciones se portan con sus tests de
+Dividir Gastos, en JVM puro. La migración se prueba en `Pixel_7_gratis` instalando la 1.4.1
+con datos y actualizando encima.
 
 ## 12. Pendiente — diseño responsive (tablet, horizontal y texto grande)
 

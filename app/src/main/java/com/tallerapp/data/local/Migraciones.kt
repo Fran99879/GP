@@ -456,3 +456,76 @@ val MIGRATION_14_15 = object : Migration(14, 15) {
         db.execSQL("ALTER TABLE `deuda` ADD COLUMN `contactoId` INTEGER")
     }
 }
+
+/**
+ * v15 → v16: gastos compartidos (ROADMAP §11). Solo tablas nuevas, no toca datos existentes.
+ * Los grupos son globales: no llevan negocioId.
+ */
+val MIGRATION_15_16 = object : Migration(15, 16) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `compartido_grupo` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `nombre` TEXT NOT NULL,
+                `createdAt` INTEGER NOT NULL
+            )
+            """.trimIndent(),
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `compartido_participante` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `grupoId` INTEGER NOT NULL,
+                `nombre` TEXT NOT NULL,
+                `createdAt` INTEGER NOT NULL
+            )
+            """.trimIndent(),
+        )
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `ix_compartido_participante_grupo` " +
+                "ON `compartido_participante` (`grupoId`)",
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `compartido_gasto` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `grupoId` INTEGER NOT NULL,
+                `pagadorId` INTEGER NOT NULL,
+                `concepto` TEXT NOT NULL,
+                `montoCentavos` INTEGER NOT NULL,
+                `fecha` INTEGER NOT NULL,
+                `reparto` TEXT NOT NULL,
+                `createdAt` INTEGER NOT NULL
+            )
+            """.trimIndent(),
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `ix_compartido_gasto_grupo` ON `compartido_gasto` (`grupoId`)")
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `compartido_parte` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `gastoId` INTEGER NOT NULL,
+                `participanteId` INTEGER NOT NULL,
+                `montoCentavos` INTEGER NOT NULL
+            )
+            """.trimIndent(),
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `ix_compartido_parte_gasto` ON `compartido_parte` (`gastoId`)")
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS `compartido_pago` (
+                `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                `grupoId` INTEGER NOT NULL,
+                `deId` INTEGER NOT NULL,
+                `aId` INTEGER NOT NULL,
+                `montoCentavos` INTEGER NOT NULL,
+                `fecha` INTEGER NOT NULL,
+                `nota` TEXT NOT NULL,
+                `createdAt` INTEGER NOT NULL
+            )
+            """.trimIndent(),
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `ix_compartido_pago_grupo` ON `compartido_pago` (`grupoId`)")
+    }
+}

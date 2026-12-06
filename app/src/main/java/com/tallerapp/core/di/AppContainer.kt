@@ -121,6 +121,8 @@ class AppContainer(context: Context) {
         ProductoRepositoryImpl(database.productoDao())
     private val facturaRepository: FacturaRepository =
         FacturaRepositoryImpl(database.facturaDao())
+    private val compartidoRepository: com.tallerapp.domain.repository.CompartidoRepository =
+        com.tallerapp.data.repository.CompartidoRepositoryImpl(database.compartidoDao())
 
     // Ingresos.
     val registrarIngreso = RegistrarIngresoUseCase(ingresoRepository)
@@ -222,4 +224,18 @@ class AppContainer(context: Context) {
     val guardarAgendaItem = GuardarAgendaItemUseCase(agendaRepository)
     val marcarAgendaHecho = MarcarAgendaHechoUseCase(agendaRepository)
     val eliminarAgendaItem = EliminarAgendaItemUseCase(agendaRepository)
+
+    // Gastos compartidos (gratis, grupos globales: no dependen del negocio activo).
+    val observarGruposCompartidos = com.tallerapp.domain.usecase.ObservarGruposCompartidosUseCase(compartidoRepository)
+    val observarGrupoCompartido = com.tallerapp.domain.usecase.ObservarGrupoCompartidoUseCase(compartidoRepository)
+    val crearGrupoCompartido = com.tallerapp.domain.usecase.CrearGrupoCompartidoUseCase(compartidoRepository)
+    val renombrarGrupoCompartido = com.tallerapp.domain.usecase.RenombrarGrupoCompartidoUseCase(compartidoRepository)
+    val eliminarGrupoCompartido = com.tallerapp.domain.usecase.EliminarGrupoCompartidoUseCase(compartidoRepository)
+    val guardarParticipante = com.tallerapp.domain.usecase.GuardarParticipanteUseCase(compartidoRepository)
+    val eliminarParticipante = com.tallerapp.domain.usecase.EliminarParticipanteUseCase(compartidoRepository)
+    val obtenerGastoCompartido = com.tallerapp.domain.usecase.ObtenerGastoCompartidoUseCase(compartidoRepository)
+    val guardarGastoCompartido = com.tallerapp.domain.usecase.GuardarGastoCompartidoUseCase(compartidoRepository)
+    val eliminarGastoCompartido = com.tallerapp.domain.usecase.EliminarGastoCompartidoUseCase(compartidoRepository)
+    val guardarPagoCompartido = com.tallerapp.domain.usecase.GuardarPagoCompartidoUseCase(compartidoRepository)
+    val eliminarPagoCompartido = com.tallerapp.domain.usecase.EliminarPagoCompartidoUseCase(compartidoRepository)
 }

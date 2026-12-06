@@ -38,7 +38,18 @@ object Destination {
     const val PLANES = "planes"
     const val PERFIL = "perfil"
 
+    const val COMPARTIDOS = "compartidos"
+    const val COMPARTIDO_GRUPO = "compartidos/{grupoId}"
+    const val COMPARTIDO_GASTO = "compartidos/{grupoId}/gasto?gastoId={gastoId}"
+    const val ARG_GRUPO_ID = "grupoId"
+    const val ARG_GASTO_ID = "gastoId"
+
     fun ingresoEditar(id: Long): String = "finanzas/ingreso/editar/$id"
     fun egresoEditar(id: Long): String = "finanzas/egreso/editar/$id"
     fun deudaEditar(id: Long): String = "deudas/editar/$id"
+    fun compartidoGrupo(grupoId: Long): String = "compartidos/$grupoId"
+
+    /** Sin [gastoId] abre un gasto nuevo. */
+    fun compartidoGasto(grupoId: Long, gastoId: Long? = null): String =
+        "compartidos/$grupoId/gasto" + (gastoId?.let { "?gastoId=$it" } ?: "")
 }
